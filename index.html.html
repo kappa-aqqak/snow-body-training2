@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14251f">
+<title>SNOW & BODY TRAINING</title>
+<style>
+:root{--bg:#f3f5f2;--card:#fff;--ink:#17231e;--muted:#68766f;--green:#176b4a;--pale:#e7f2eb;--line:#e2e8e3;--orange:#d97735}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.55}
+header{background:linear-gradient(135deg,#14251f,#245c43);color:#fff;padding:26px 18px 22px;border-radius:0 0 24px 24px}
+header .eyebrow{font-size:11px;letter-spacing:.16em;opacity:.8;font-weight:700}h1{font-size:23px;line-height:1.25;margin:8px 0}header p{font-size:13px;color:#d8e8df;margin:8px 0 0}
+main{max-width:720px;margin:auto;padding:16px 14px 44px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:-2px}.stat,.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{font-size:20px}.section-title{font-size:17px;margin:23px 2px 10px}.muted{color:var(--muted);font-size:12px}
+.progress{height:9px;background:#e7ece8;border-radius:20px;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;background:var(--green);width:0;transition:.2s}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.day{border:1px solid var(--line);border-radius:12px;background:#fff;padding:9px 2px;text-align:center;color:var(--ink);font:inherit;cursor:pointer}.day b{display:block;font-size:13px}.day small{font-size:9px;color:var(--muted)}.day.active{background:var(--pale);border:2px solid var(--green);padding:8px 1px}.day.done b:after{content:" ✓";color:var(--green)}
+.tabs{display:flex;gap:8px;overflow:auto;margin:12px 0}.pill{border:1px solid var(--line);background:#fff;border-radius:30px;padding:8px 13px;white-space:nowrap;font-size:12px}.pill.active{background:var(--green);color:white;border-color:var(--green)}
+.exercise{border:1px solid var(--line);border-radius:14px;padding:13px;margin:10px 0;background:#fff}.ex-head{display:flex;gap:10px;align-items:flex-start}.num{width:28px;height:28px;border-radius:9px;background:var(--pale);color:var(--green);display:grid;place-items:center;font-weight:700;font-size:12px;flex-shrink:0}.ex-title{font-weight:750}.dose{font-size:12px;color:var(--green);font-weight:700;margin-top:2px}.exercise p{font-size:13px;margin:9px 0;color:#34433b}.exercise ul{font-size:12px;color:#536159;padding-left:19px;margin:6px 0}.check{display:flex;align-items:center;gap:8px;font-size:12px;margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}input[type=checkbox]{width:19px;height:19px;accent-color:var(--green)}
+.note{background:#fff8ed;border:1px solid #f3dfc2;border-radius:13px;padding:12px;font-size:12px;color:#79552e;margin:12px 0}
+button{cursor:pointer}.primary{background:var(--green);color:white;border:0;border-radius:12px;padding:11px 15px;font-weight:700}.secondary{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 13px;color:var(--ink)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row input{width:90px;padding:9px;border:1px solid var(--line);border-radius:9px;font:inherit}.history-item{padding:9px 0;border-bottom:1px solid var(--line);font-size:12px}.history-item:last-child{border:0}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
+@media(min-width:600px){main{padding-left:22px;padding-right:22px}.stats{gap:12px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="eyebrow">8-WEEK CHALLENGE / WINTER 2026-27</div>
+ <h1>SNOW & BODY<br>TRAINING</h1>
+ <p>スノボの滑走力も、身体の見た目も。毎日20〜30分の積み重ね。</p>
+</header>
+<main>
+ <div class="stats">
+  <div class="stat"><small>身長</small><strong>169 <small style="display:inline">cm</small></strong></div>
+  <div class="stat"><small>スタート体重</small><strong>65 <small style="display:inline">kg</small></strong></div>
+  <div class="stat"><small>目安時間</small><strong>20–30 <small style="display:inline">分</small></strong></div>
+ </div>
+ <h2 class="section-title">今週の進捗</h2>
+ <div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center"><b id="progressText">0 / 7 日 完了</b><span class="muted" id="percent">0%</span></div>
+  <div class="progress"><span id="bar"></span></div>
+  <div class="week" id="week"></div>
+ </div>
+ <h2 class="section-title">今日のトレーニング</h2>
+ <div class="tabs" id="tabs"></div>
+ <div id="plan"></div>
+ <div class="note" id="dayNote">痛みがある場合は中止。筋肉痛が強い日は回復メニューに変更しましょう。</div>
+ <h2 class="section-title">身体の記録</h2>
+ <div class="card">
+  <p class="muted" style="margin-top:0">体重・ウエストを週1回、同じ条件で記録しましょう。</p>
+  <div class="row"><label>体重 <input id="weight" type="number" step=".1" placeholder="65.0"> kg</label><label>ウエスト <input id="waist" type="number" step=".1" placeholder="未測定"> cm</label><button class="primary" id="saveBody">記録する</button></div>
+  <div id="bodyHistory" style="margin-top:12px"></div>
+ </div>
+ <h2 class="section-title">続けるためのルール</h2>
+ <div class="card">
+  <ul style="font-size:13px;padding-left:19px;margin:0">
+   <li>最初の2週間は各種目1〜2セットでもOK。</li>
+   <li>セット間は60〜90秒休憩。動作は反動を使わず丁寧に。</li>
+   <li>ダンベルは1個を両手または片手で使用。左右種目は両側行う。</li>
+   <li>ジャンプ種目なし。マット上で静かに動き、器具は床にそっと置く。</li>
+   <li>日曜は休養日。休むこともトレーニングの一部。</li>
+   <li>アブローラーは膝つき・腰を反らさない範囲で。痛みが出たら中止。</li>
+  </ul>
+ </div>
+ <div class="row" style="margin-top:14px"><button class="secondary" id="export">記録をバックアップ</button><button class="secondary" id="reset">今週のチェックをリセット</button></div>
+ <footer>SNOW & BODY TRAINING · 記録はこのブラウザ内に保存されます。機種変更・ブラウザデータ消去に備えて定期的にバックアップしてください。</footer>
+</main>
+<script>
+const plans=[
+ {day:"月",short:"上半身",title:"胸・肩・腕",time:"約25分",note:"押す動作が中心の日。肩に痛みが出ない範囲で行いましょう。",ex:[
+ ["腕立て伏せ","8〜12回 × 2〜3セット","胸・肩・二の腕","手は肩幅より少し広く、頭からかかとまで一直線にします。肘を曲げて胸を床に近づけ、床を押して戻ります。","腰が反らないように。難しければ膝をついて行います。"],
+ ["ワンアーム・ショルダープレス","左右8〜10回 × 2セット","肩","片手にダンベルを持ち、肩の横から頭上へ押し上げます。ゆっくり肩の高さまで戻します。","お腹に軽く力を入れ、腰を反らさない。7kgが重ければ回数を減らします。"],
+ ["ダンベル・フロアプレス","左右または両手で10〜12回 × 2セット","胸・二の腕","仰向けになり、ダンベルを両手で安全に持てる場合は両手で保持。肘を床につける位置まで下ろし、胸の上へ押し上げます。片手保持が不安定なら腕立て伏せに置き換えます。","ダンベルを顔の上に落とさないよう、握りを確かめて慎重に。"]]},
+ {day:"火",short:"下半身",title:"下半身・スノボ強化",time:"約25〜30分",note:"太もも・お尻・片脚の安定性を鍛えます。",ex:[
+ ["ゴブレットスクワット","10〜15回 × 2〜3セット","太もも・お尻","ダンベルを両手で胸の前に持ち、足を肩幅程度に開きます。お尻を後ろに引きながら、膝とつま先を同じ向きにしてしゃがみ、足裏全体で床を押して立ちます。","かかとを浮かせず、膝が内側に入らないように。"],
+ ["リバースランジ","左右8〜10回 × 2セット","太もも・お尻・バランス","まっすぐ立ち、片足を後ろへ一歩引きます。両膝をゆっくり曲げ、前足で床を押して元に戻ります。最初は自重で行います。","歩幅は無理のない範囲。ふらつく場合は壁や椅子に手を添えます。"],
+ ["ヒップリフト","12〜15回 × 2セット","お尻・体幹","仰向けで膝を立て、足を腰幅に。お腹に軽く力を入れ、お尻を締めながら骨盤を持ち上げます。肩から膝が斜め一直線になったらゆっくり下ろします。","腰を反らせて持ち上げない。"],
+ ["ウォールシット","20〜40秒 × 2セット","太もも・滑走姿勢","壁に背中をつけて足を少し前に出し、椅子に座るように腰を下ろします。無理のない高さで静止します。","膝に痛みが出る深さまで下げない。"]]},
+ {day:"水",short:"体幹",title:"腹筋・体幹",time:"約20分",note:"腹筋だけでお腹の脂肪を部分的に落とすことはできません。全身の筋トレと食事を組み合わせましょう。",ex:[
+ ["アブローラー（膝つき）","3〜8回 × 2セット","腹筋・体幹","マットに膝をつき、ローラーを肩の真下に。お腹とお尻に力を入れ、腰を反らさない範囲で前へ転がし、腹筋を使って戻します。","最初は小さな動きでOK。腰に違和感が出たら中止。"],
+ ["リバースクランチ","10〜12回 × 2セット","腹筋","仰向けで膝を曲げ、脚を持ち上げます。息を吐きながら骨盤を少し丸め、お尻を床からわずかに浮かせます。ゆっくり戻します。","反動で脚を振らない。首や肩に力を入れない。"],
+ ["サイドプランク","左右15〜30秒 × 2セット","脇腹・体幹","横向きになり、肘を肩の真下につきます。膝を曲げた状態または脚を伸ばした状態で腰を持ち上げ、頭から膝または足まで一直線を保ちます。","腰が落ちたり身体が前後に傾いたりしないように。"],
+ ["バードドッグ","左右8〜10回 × 2セット","体幹・背中","四つ這いになり、右手と左脚をゆっくり伸ばします。腰を反らさず体幹を安定させて戻し、反対側も行います。","骨盤が左右に傾かないように。"]]},
+ {day:"木",short:"回復",title:"有酸素・ストレッチ",time:"約20〜30分",note:"会話できる程度の軽い強度で。疲労が強い日はストレッチだけでも十分です。",ex:[
+ ["ウォーキング","15〜20分","心肺機能・回復","屋外を歩くか、室内で静かに足踏みします。少し息が弾む程度を目安にします。","走る必要はありません。痛みや息苦しさがあれば中止。"],
+ ["股関節ストレッチ","左右30秒","股関節","片膝立ちになり、骨盤を正面に向けたまま身体を少し前へ移動します。後ろ脚側の股関節前面を伸ばします。","腰を反らさず、痛くない範囲で。"],
+ ["ふくらはぎストレッチ","左右30秒","ふくらはぎ・足首","壁に手をつき、片足を後ろへ引きます。後ろ足のかかとを床につけ、前膝をゆっくり曲げます。","反動をつけず、呼吸を止めない。"],
+ ["胸・肩のストレッチ","30秒 × 2","胸・肩","両手を背中側で軽く組み、胸を開きます。肩をすくめず、心地よい範囲で伸ばします。","肩に痛みがあれば中止。"]]},
+ {day:"金",short:"背中・腕",title:"背中・腕",time:"約25分",note:"背中を鍛えると上半身のバランスづくりに役立ちます。",ex:[
+ ["ワンハンドダンベルロー","左右10〜12回 × 2〜3セット","背中","片手と同じ側の膝、または反対の手を安定した椅子などにつきます。背中を平らに保ち、ダンベルを腰の横へ引き、ゆっくり下ろします。","肩をすくめず、身体をねじらない。椅子が不安定なら行わず別日に。"],
+ ["ワンアーム・ダンベルカール","左右10〜12回 × 2セット","力こぶ","片手でダンベルを持ち、肘を身体の横につけます。肘の位置を動かさずに持ち上げ、ゆっくり下ろします。","反動を使わず、手首を反らさない。"],
+ ["リアレイズ（自重または軽負荷）","左右10〜12回 × 2セット","肩の後ろ・背中上部","股関節から上体を少し前に倒し、背中をまっすぐに。腕を横へ開いて肩甲骨周辺を意識し、ゆっくり戻します。","7kgは重すぎる可能性があります。まずは何も持たずに行ってください。"]]},
+ {day:"土",short:"スノボ",title:"全身・スノボ実践",time:"約20〜25分",note:"静音メニューです。床への衝撃を避け、動作をコントロールしましょう。",ex:[
+ ["サイドランジ","左右8〜10回 × 2セット","内もも・お尻・重心移動","足を広めに開き、片側の膝を曲げながらお尻を後ろへ引きます。反対側の脚は伸ばし、曲げた脚で床を押して中央に戻ります。","つま先と膝の向きをそろえ、無理に深く沈まない。"],
+ ["ウォールシット","30〜40秒 × 2セット","太もも・滑走姿勢","壁に背中をつけ、膝を無理のない角度に曲げて静止します。","呼吸を止めない。膝の痛みがあれば中止。"],
+ ["片足立ち","左右30〜45秒 × 2セット","足首・バランス","壁や椅子の近くで片足を少し浮かせ、骨盤を水平に保ちます。慣れたら視線を一点に固定します。","転倒しない安全な場所で行い、必要なら指先を壁につけます。"],
+ ["スロースクワット","10〜12回 × 2セット","太もも・お尻","3秒かけてしゃがみ、1秒止まり、ゆっくり立ち上がります。","足裏全体で床を押し、音を立てずに動きます。"]]},
+ {day:"日",short:"休養",title:"休養・軽いストレッチ",time:"5〜10分（任意）",note:"休む日です。疲労が残っているなら何もしなくて大丈夫。",ex:[
+ ["軽い全身ストレッチ","各20〜30秒","回復","太もも前後、股関節、ふくらはぎ、胸・肩を心地よい範囲で伸ばします。","痛みを我慢して伸ばさない。完全休養でもOK。"]]}
+];
+const todayIndex=(new Date().getDay()+6)%7;
+let selected=todayIndex;
+let checks=JSON.parse(localStorage.getItem("snowbody_checks")||"{}");
+let bodies=JSON.parse(localStorage.getItem("snowbody_bodies")||"[]");
+const weekKey=()=>{const d=new Date();const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+function renderWeek(){const el=document.getElementById("week");el.innerHTML="";plans.forEach((p,i)=>{const b=document.createElement("button");b.className="day"+(selected===i?" active":"")+(checks[weekKey()]?.[i]?" done":"");b.innerHTML=`<b>${p.day}</b><small>${p.short}</small>`;b.onclick=()=>{selected=i;render()};el.appendChild(b)});const n=Object.values(checks[weekKey()]||{}).filter(Boolean).length;document.getElementById("progressText").textContent=`${n} / 7 日 完了`;document.getElementById("percent").textContent=Math.round(n/7*100)+"%";document.getElementById("bar").style.width=(n/7*100)+"%"}
+function render(){renderWeek();const p=plans[selected];document.getElementById("tabs").innerHTML=plans.map((x,i)=>`<button class="pill ${selected===i?"active":""}" onclick="selected=${i};render()">${x.day}曜</button>`).join("");document.getElementById("plan").innerHTML=`<div class="card"><div class="muted">${p.day}曜日 · ${p.time}</div><h3 style="margin:4px 0 2px">${p.title}</h3><div class="muted">各種目を順番に実施。セット間は60〜90秒休憩。</div></div>`+p.ex.map((e,i)=>`<div class="exercise"><div class="ex-head"><div class="num">${i+1}</div><div><div class="ex-title">${e[0]}</div><div class="dose">${e[1]}</div><div class="muted">鍛える部位：${e[2]}</div></div></div><p>${e[3]}</p><ul><li>${e[4]}</li></ul><label class="check"><input type="checkbox" ${checks[weekKey()]?.[selected+"-"+i]?"checked":""} onchange="setExercise(${selected},${i},this.checked)"> この種目を完了</label></div>`).join("");document.getElementById("dayNote").textContent=p.note}
+function setExercise(d,i,v){checks[weekKey()]??={};checks[weekKey()][d+"-"+i]=v;const all=plans[d].ex.every((_,j)=>checks[weekKey()][d+"-"+j]);checks[weekKey()][d]=all;localStorage.setItem("snowbody_checks",JSON.stringify(checks));renderWeek()}
+document.getElementById("saveBody").onclick=()=>{const w=document.getElementById("weight").value,wa=document.getElementById("waist").value;if(!w&&!wa){alert("体重またはウエストを入力してください");return}bodies.unshift({date:new Date().toLocaleDateString("ja-JP"),weight:w||"",waist:wa||""});localStorage.setItem("snowbody_bodies",JSON.stringify(bodies));document.getElementById("weight").value="";document.getElementById("waist").value="";renderBodies()};
+function renderBodies(){document.getElementById("bodyHistory").innerHTML=bodies.slice(0,12).map(x=>`<div class="history-item">${x.date}　体重：${x.weight?x.weight+"kg":"—"}　ウエスト：${x.waist?x.waist+"cm":"—"}</div>`).join("")||'<div class="muted">まだ記録はありません。</div>'}
+document.getElementById("reset").onclick=()=>{if(confirm("今週のチェックをリセットしますか？")){delete checks[weekKey()];localStorage.setItem("snowbody_checks",JSON.stringify(checks));render()}};
+document.getElementById("export").onclick=()=>{const data=JSON.stringify({checks,bodies},null,2);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download="snow-body-training-backup.json";a.click();URL.revokeObjectURL(a.href)};
+render();renderBodies();
+</script>
+</body></html>
