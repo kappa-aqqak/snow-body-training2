@@ -20,7 +20,7 @@ button{cursor:pointer}.primary{background:var(--green);color:white;border:0;bord
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row input{width:90px;padding:9px;border:1px solid var(--line);border-radius:9px;font:inherit}.history-item{padding:9px 0;border-bottom:1px solid var(--line);font-size:12px}.history-item:last-child{border:0}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
 @media(min-width:600px){main{padding-left:22px;padding-right:22px}.stats{gap:12px}}
-</style>
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px;text-align:center}.calendar button{min-height:48px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);font:inherit}.calendar button.chosen{border:2px solid var(--green);background:var(--pale)}.calendar small{display:block}.formpic{width:100%;max-width:400px;display:block;margin:8px auto;background:#f1f6f2;border-radius:10px}.formpic text{font-size:10px;fill:#345447}</style>
 </head>
 <body>
 <header>
@@ -40,7 +40,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
   <div class="progress"><span id="bar"></span></div>
   <div class="week" id="week"></div>
  </div>
- <h2 class="section-title">今日のトレーニング</h2>
+ <h2 class="section-title">達成カレンダー</h2><div class="card"><div class="row" style="justify-content:space-between"><button class="secondary" onclick="moveMonth(-1)">‹</button><b id="month"></b><button class="secondary" onclick="moveMonth(1)">›</button></div><div id="calendar" class="calendar"></div><p class="muted">🏋️ 筋トレ　🌿 回復　✓ 旧記録　日付をタップして記録を確認</p><button class="secondary" onclick="selectDate(new Date())">今日に戻る</button></div><h2 class="section-title">選択日のトレーニング</h2>
  <div class="tabs" id="tabs"></div>
  <div id="plan"></div>
  <div class="note" id="dayNote">痛みがある場合は中止。筋肉痛が強い日は回復メニューに変更しましょう。</div>
@@ -57,15 +57,15 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
    <li>セット間は60〜90秒休憩。動作は反動を使わず丁寧に。</li>
    <li>ダンベルは1個を両手または片手で使用。左右種目は両側行う。</li>
    <li>ジャンプ種目なし。マット上で静かに動き、器具は床にそっと置く。</li>
-   <li>日曜は休養日。休むこともトレーニングの一部。</li>
+   <li>火曜・水曜は軽い回復日。疲労が強ければ完全休養でもOK。</li>
    <li>アブローラーは膝つき・腰を反らさない範囲で。痛みが出たら中止。</li>
   </ul>
  </div>
- <div class="row" style="margin-top:14px"><button class="secondary" id="export">記録をバックアップ</button><button class="secondary" id="reset">今週のチェックをリセット</button></div>
+ <div class="row" style="margin-top:14px"><button class="secondary" id="export">記録をバックアップ</button><button class="secondary" id="reset">選択日のチェックをリセット</button></div>
  <footer>SNOW & BODY TRAINING · 記録はこのブラウザ内に保存されます。機種変更・ブラウザデータ消去に備えて定期的にバックアップしてください。</footer>
 </main>
 <script>
-const plans=[
+const oldPlans=[
  {day:"月",short:"上半身",title:"胸・肩・腕",time:"約25分",note:"押す動作が中心の日。肩に痛みが出ない範囲で行いましょう。",ex:[
  ["腕立て伏せ","8〜12回 × 2〜3セット","胸・肩・二の腕","手は肩幅より少し広く、頭からかかとまで一直線にします。肘を曲げて胸を床に近づけ、床を押して戻ります。","腰が反らないように。難しければ膝をついて行います。"],
  ["ワンアーム・ショルダープレス","左右8〜10回 × 2セット","肩","片手にダンベルを持ち、肩の横から頭上へ押し上げます。ゆっくり肩の高さまで戻します。","お腹に軽く力を入れ、腰を反らさない。7kgが重ければ回数を減らします。"],
@@ -97,18 +97,33 @@ const plans=[
  {day:"日",short:"休養",title:"休養・軽いストレッチ",time:"5〜10分（任意）",note:"休む日です。疲労が残っているなら何もしなくて大丈夫。",ex:[
  ["軽い全身ストレッチ","各20〜30秒","回復","太もも前後、股関節、ふくらはぎ、胸・肩を心地よい範囲で伸ばします。","痛みを我慢して伸ばさない。完全休養でもOK。"]]}
 ];
-const todayIndex=(new Date().getDay()+6)%7;
-let selected=todayIndex;
-let checks=JSON.parse(localStorage.getItem("snowbody_checks")||"{}");
-let bodies=JSON.parse(localStorage.getItem("snowbody_bodies")||"[]");
-const weekKey=()=>{const d=new Date();const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
-function renderWeek(){const el=document.getElementById("week");el.innerHTML="";plans.forEach((p,i)=>{const b=document.createElement("button");b.className="day"+(selected===i?" active":"")+(checks[weekKey()]?.[i]?" done":"");b.innerHTML=`<b>${p.day}</b><small>${p.short}</small>`;b.onclick=()=>{selected=i;render()};el.appendChild(b)});const n=Object.values(checks[weekKey()]||{}).filter(Boolean).length;document.getElementById("progressText").textContent=`${n} / 7 日 完了`;document.getElementById("percent").textContent=Math.round(n/7*100)+"%";document.getElementById("bar").style.width=(n/7*100)+"%"}
-function render(){renderWeek();const p=plans[selected];document.getElementById("tabs").innerHTML=plans.map((x,i)=>`<button class="pill ${selected===i?"active":""}" onclick="selected=${i};render()">${x.day}曜</button>`).join("");document.getElementById("plan").innerHTML=`<div class="card"><div class="muted">${p.day}曜日 · ${p.time}</div><h3 style="margin:4px 0 2px">${p.title}</h3><div class="muted">各種目を順番に実施。セット間は60〜90秒休憩。</div></div>`+p.ex.map((e,i)=>`<div class="exercise"><div class="ex-head"><div class="num">${i+1}</div><div><div class="ex-title">${e[0]}</div><div class="dose">${e[1]}</div><div class="muted">鍛える部位：${e[2]}</div></div></div><p>${e[3]}</p><ul><li>${e[4]}</li></ul><label class="check"><input type="checkbox" ${checks[weekKey()]?.[selected+"-"+i]?"checked":""} onchange="setExercise(${selected},${i},this.checked)"> この種目を完了</label></div>`).join("");document.getElementById("dayNote").textContent=p.note}
-function setExercise(d,i,v){checks[weekKey()]??={};checks[weekKey()][d+"-"+i]=v;const all=plans[d].ex.every((_,j)=>checks[weekKey()][d+"-"+j]);checks[weekKey()][d]=all;localStorage.setItem("snowbody_checks",JSON.stringify(checks));renderWeek()}
+const recovery={short:"回復",title:"リカバリー",time:"15〜20分",note:"疲れている日は完全休養でもOK。",ex:[...oldPlans[3].ex]};
+recovery.ex[0]=[...recovery.ex[0]];recovery.ex[0][1]="10〜15分";
+recovery.ex.splice(2,0,["もも裏ストレッチ","左右30秒","もも裏","仰向けで片脚を上げ、太ももの裏を両手で支え、膝を無理なく伸ばします。","反動を使わない。"]);
+const conditioning={short:"調整",title:"コンディショニング",time:"10〜15分",note:"疲労が強い場合は休みましょう。",ex:[["キャットカウ","10回","背骨","四つ這いで息を吐きながら背中を丸め、吸いながら緩やかに戻します。","腰を強く反らさない。"],[...oldPlans[2].ex[3]],["股関節回し","左右10回","股関節","壁に手を添えて片膝を軽く上げ、小さな円を描きます。","骨盤を安定させる。"],[...oldPlans[5].ex[2]],[...oldPlans[6].ex[0]]]};
+conditioning.ex[1][1]="左右8回";conditioning.ex[3][1]="左右30秒";conditioning.ex[4][1]="約3分";
+const plans=[oldPlans[0],recovery,conditioning,oldPlans[1],oldPlans[4],oldPlans[2],oldPlans[5]].map((p,i)=>({...p,day:"月火水木金土日"[i]}));
+const key=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+const parse=k=>new Date(...k.split('-').map((v,i)=>+v-(i===1?1:0)));
+const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
+let checks=read("snowbody_checks",{}),bodies=read("snowbody_bodies",[]),daily=read("snowbody_daily_v2",{});
+let date=new Date(),month=new Date(date.getFullYear(),date.getMonth(),1),selected=(date.getDay()+6)%7;
+const monday=d=>{let x=new Date(d);x.setDate(x.getDate()-(x.getDay()+6)%7);return x};
+function legacy(d){return !!checks[key(monday(d))]?.[(d.getDay()+6)%7]}
+function done(d){return daily[key(d)]?.done??legacy(d)}
+function selectDate(d){date=new Date(d);selected=(date.getDay()+6)%7;month=new Date(date.getFullYear(),date.getMonth(),1);render()}
+function choose(i){let d=monday(date);d.setDate(d.getDate()+i);selectDate(d)}
+function moveMonth(n){month.setMonth(month.getMonth()+n);renderCalendar()}
+function renderCalendar(){document.getElementById('month').textContent=month.getFullYear()+'年'+(month.getMonth()+1)+'月';let h=[..."月火水木金土日"].map(x=>`<span class="muted">${x}</span>`).join('');h+='<span></span>'.repeat((month.getDay()+6)%7);for(let i=1;i<=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();i++){let d=new Date(month.getFullYear(),month.getMonth(),i),k=key(d),r=daily[k],stamp=done(d)?(r?(r.rest?'🌿':'🏋️'):'✓'):'';h+=`<button class="${k===key(date)?'chosen':''}" onclick="selectDate(parse('${k}'))">${i}<small>${stamp||'&nbsp;'}</small></button>`}document.getElementById('calendar').innerHTML=h}
+function renderWeek(){let m=monday(date),n=0;document.getElementById('week').innerHTML=plans.map((p,i)=>{let d=new Date(m);d.setDate(d.getDate()+i);let ok=done(d);n+=+ok;return `<button class="day ${selected===i?'active':''} ${ok?'done':''}" onclick="choose(${i})"><b>${p.day}</b><small>${p.short}</small></button>`}).join('');document.getElementById('progressText').textContent=`${n} / 7 日 完了`;document.getElementById('percent').textContent=Math.round(n/7*100)+'%';document.getElementById('bar').style.width=n/7*100+'%'}
+function render(){renderWeek();renderCalendar();let p=plans[selected],r=daily[key(date)];document.getElementById('tabs').innerHTML=plans.map((x,i)=>`<button class="pill ${selected===i?'active':''}" onclick="choose(${i})">${x.day}曜</button>`).join('');document.getElementById('plan').innerHTML=`<div class="card"><div class="muted">${key(date)} · ${p.day}曜日 · ${p.time}</div><h3>${p.title}</h3>${legacy(date)&&!r?'旧メニューの達成記録あり（種目チェックは引き継ぎません）':''}</div>`+p.ex.map((e,i)=>`<div class="exercise"><div class="ex-head"><div class="num">${i+1}</div><div><div class="ex-title">${e[0]}</div><div class="dose">${e[1]}</div><div class="muted">${e[2]}</div></div></div>${illustrate(e[0])}<p>${e[3]}</p><ul><li>${e[4]}</li></ul><label class="check"><input type="checkbox" ${r?.items?.[i]?'checked':''} onchange="setExercise(${i},this.checked)"> この種目を完了</label></div>`).join('')+([1,2].includes(selected)?'<button class="secondary" onclick="restDay()">今日は完全休養にする 🌿</button>':'');document.getElementById('dayNote').textContent=p.note}
+function save(){localStorage.setItem('snowbody_daily_v2',JSON.stringify(daily));render()}
+function setExercise(i,v){let r=daily[key(date)]??={items:{}};r.items??={};r.items[i]=v;r.done=plans[selected].ex.every((_,j)=>r.items[j]);r.rest=[1,2].includes(selected);save()}
+function restDay(){daily[key(date)]={items:{},done:true,rest:true};save()}
 document.getElementById("saveBody").onclick=()=>{const w=document.getElementById("weight").value,wa=document.getElementById("waist").value;if(!w&&!wa){alert("体重またはウエストを入力してください");return}bodies.unshift({date:new Date().toLocaleDateString("ja-JP"),weight:w||"",waist:wa||""});localStorage.setItem("snowbody_bodies",JSON.stringify(bodies));document.getElementById("weight").value="";document.getElementById("waist").value="";renderBodies()};
 function renderBodies(){document.getElementById("bodyHistory").innerHTML=bodies.slice(0,12).map(x=>`<div class="history-item">${x.date}　体重：${x.weight?x.weight+"kg":"—"}　ウエスト：${x.waist?x.waist+"cm":"—"}</div>`).join("")||'<div class="muted">まだ記録はありません。</div>'}
-document.getElementById("reset").onclick=()=>{if(confirm("今週のチェックをリセットしますか？")){delete checks[weekKey()];localStorage.setItem("snowbody_checks",JSON.stringify(checks));render()}};
-document.getElementById("export").onclick=()=>{const data=JSON.stringify({checks,bodies},null,2);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download="snow-body-training-backup.json";a.click();URL.revokeObjectURL(a.href)};
-render();renderBodies();
-</script>
-</body></html>
+document.getElementById("reset").onclick=()=>{if(confirm("選択日の新しいチェックをリセットしますか？（旧記録は保持）")){daily[key(date)]={items:{},done:false};save()}};
+document.getElementById("export").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({checks,bodies,daily},null,2)],{type:"application/json"}));a.download="snow-body-training-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+const poses={"stand": [[50, 15], [50, 29], [50, 53], [50, 72], [50, 94], [60, 44], [60, 60]], "squat": [[60, 23], [55, 36], [39, 60], [69, 65], [69, 94], [70, 45], [65, 34]], "quad": [[76, 38], [62, 48], [27, 48], [27, 76], [10, 76], [62, 65], [62, 85]], "bird": [[76, 38], [62, 48], [27, 48], [8, 48], [-8, 48], [84, 48], [99, 48]], "plank": [[83, 38], [70, 49], [38, 61], [19, 72], [5, 83], [70, 68], [70, 85]], "push": [[83, 61], [70, 69], [38, 75], [19, 79], [5, 83], [53, 77], [70, 85]], "lie": [[12, 80], [26, 83], [53, 83], [72, 59], [88, 83], [36, 83], [48, 83]], "bridge": [[12, 80], [26, 83], [53, 60], [72, 59], [88, 83], [36, 83], [48, 83]], "press": [[12, 80], [26, 83], [53, 83], [72, 59], [88, 83], [28, 61], [28, 40]], "curl": [[50, 15], [50, 29], [50, 53], [50, 72], [50, 94], [60, 48], [63, 29]], "over": [[50, 15], [50, 29], [50, 53], [50, 72], [50, 94], [65, 15], [65, 0]], "bend": [[77, 29], [63, 38], [40, 58], [45, 75], [45, 94], [63, 57], [63, 76]], "row": [[77, 29], [63, 38], [40, 58], [45, 75], [45, 94], [42, 36], [48, 52]], "lunge": [[50, 20], [50, 33], [50, 55], [76, 61], [76, 94], [60, 46], [60, 60]], "balance": [[50, 15], [50, 29], [50, 53], [50, 72], [50, 94], [65, 42], [75, 42]], "side": [[50, 15], [50, 29], [50, 53], [25, 73], [12, 94], [65, 42], [75, 42]], "roll": [[83, 38], [70, 49], [38, 61], [19, 82], [5, 82], [89, 68], [100, 85]]};
+function illustrate(name){let pair= name.includes('腕立て')?['plank','push']:name.includes('ショルダープレス')?['curl','over']:name.includes('フロアプレス')?['lie','press']:name.includes('スクワット')?['stand','squat']:name.includes('ランジ')?['stand','lunge']:name.includes('ヒップリフト')?['lie','bridge']:name.includes('ウォール')?['stand','squat']:name.includes('ローラー')?['quad','roll']:name.includes('クランチ')?['lie','bridge']:name.includes('バード')?['quad','bird']:name.includes('プランク')?['plank','plank']:name.includes('ロー')?['bend','row']:name.includes('カール')?['stand','curl']:name.includes('リアレイズ')?['bend','row']:name.includes('キャット')?['quad','quad']:name.includes('もも裏')?['lie','lie']:name.includes('股関節')||name.includes('ふくらはぎ')?['stand','lunge']:name.includes('片足')?['stand','balance']:['stand','stand'];let approximate=/クランチ|プランク|リアレイズ|キャット|ストレッチ|股関節|片足|ウォーキング|ランジ|ウォール|フロアプレス|ローラー|バード|ダンベルロー/.test(name);if(approximate)return `<div class="note">フォームの確認：<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(name+' 正しいフォーム')}" target="_blank" rel="noopener">解説動画を探す ↗</a>（外部サイト）</div>`;function draw(p,x){let a=poses[p];let lines=[[1,2],[2,3],[3,4],[1,5],[5,6],[0,1]].map(([i,j])=>`<line x1="${a[i][0]}" y1="${a[i][1]}" x2="${a[j][0]}" y2="${a[j][1]}"/>`).join('');return `<g transform="translate(${x},12)" stroke="#245c43" stroke-width="4" stroke-linecap="round" fill="none">${lines}<circle cx="${a[0][0]}" cy="${a[0][1]-5}" r="8" fill="#d7e9df" stroke-width="2"/></g>`}return `<svg class="formpic" viewBox="0 0 260 130" role="img" aria-label="動作の簡易模式図"><text x="65" y="12" text-anchor="middle">開始</text><text x="195" y="12" text-anchor="middle">動作</text>${draw(pair[0],15)}${draw(pair[1],145)}<path d="M117 65h22l-6 -5m6 5l-6 5" fill="none" stroke="#d97735" stroke-width="2"/><text x="130" y="125" text-anchor="middle">簡易模式図・詳しい姿勢は下の説明を確認</text></svg>`}
+render();renderBodies();</script></body></html>
